@@ -168,11 +168,11 @@
 <main class="wrap">
   <figure class="teaser">
     <div class="stage">
-      <img src="static/images/demo.gif" width="1440" height="525"
-           alt="Ground truth, GlanceMotion point readout and uncertainty on nuScenes validation scenes">
+      <img src="static/images/demo.gif" width="1536" height="420"
+           alt="Ground truth, MotionNet, GlanceMotion and GlanceMotion uncertainty on nuScenes test scenes">
     </div>
     <figcaption>
-      <span class="en">nuScenes validation scenes with the released weights. Left: ground truth; middle: GlanceMotion, one network pass; right: cell-wise uncertainty from eight samples of the same weights. Colors show the class of each grid cell; streaks show where each cell moves over the next 1&nbsp;s.</span><span class="zh">使用发布的权重在 nuScenes 验证场景上的结果。左：真值；中：GlanceMotion，一次前向；右：同一套权重采样八次得到的逐栅格不确定度。颜色表示每个栅格的类别，拖尾表示该栅格未来 1 秒的运动轨迹。</span>
+      <span class="en">nuScenes test scenes. From left to right: ground truth; MotionNet; GlanceMotion with one network pass; cell-wise uncertainty from eight samples of the same GlanceMotion weights. The number under each method is its error on fast cells in that frame (green: GlanceMotion is lower). Streaks show where each moving cell goes over the next 1&nbsp;s, colored by class.</span><span class="zh">nuScenes 测试场景。从左到右：真值；MotionNet；GlanceMotion 一次前向的结果；用同一套 GlanceMotion 权重采样八次得到的逐栅格不确定度。方法名下方的数字是该帧快速栅格上的误差（绿色表示 GlanceMotion 更低）。拖尾表示运动栅格未来 1 秒的轨迹，颜色表示类别。</span>
     </figcaption>
   </figure>
 
@@ -296,15 +296,15 @@
   <section id="qualitative">
     <h2><span class="en">Qualitative results</span><span class="zh">可视化结果</span></h2>
     <div class="stack">
-      <figure><div class="stage"><img src="static/images/scene_a.gif" width="1440" height="525" loading="lazy"
-           alt="Ground truth, prediction and uncertainty at an intersection"></div></figure>
-      <figure><div class="stage"><img src="static/images/scene_b.gif" width="1440" height="525" loading="lazy"
-           alt="Ground truth, prediction and uncertainty on a road with fast vehicles"></div></figure>
+      <figure><div class="stage"><img src="static/images/scene_a.gif" width="1536" height="420" loading="lazy"
+           alt="Ground truth, MotionNet, GlanceMotion and uncertainty: vehicles ahead of and behind the ego vehicle"></div></figure>
+      <figure><div class="stage"><img src="static/images/scene_b.gif" width="1536" height="420" loading="lazy"
+           alt="Ground truth, MotionNet, GlanceMotion and uncertainty: fast vehicles far from the ego vehicle"></div></figure>
       <figure>
         <div class="figure-card"><img src="static/images/qualitative.png" width="1600" height="550" loading="lazy"
-             alt="Qualitative results from the paper on three test scenes"></div>
+             alt="Qualitative comparison of GlanceMotion and MotionNet on three test scenes"></div>
         <figcaption>
-          <span class="en">Three test scenes from the paper. Top row: grid-level ground truth and the GlanceMotion uncertainty map. Bottom row: MotionNet and GlanceMotion predictions.</span><span class="zh">论文中的三个测试场景。上排：栅格级真值与 GlanceMotion 的不确定度图。下排：MotionNet 与 GlanceMotion 的预测结果。</span>
+          <span class="en">Three test scenes from the paper: (a) ground truth; (b) GlanceMotion uncertainty; (c) GlanceMotion; (d) MotionNet. Green boxes mark a fast-moving object, enlarged with the ground truth in gray and the mean error of each method on it.</span><span class="zh">论文中的三个测试场景：(a) 真值；(b) GlanceMotion 的不确定度；(c) GlanceMotion；(d) MotionNet。绿框标出一个快速运动的物体，放大图中灰色为真值，并给出两种方法在该物体上的平均误差。</span>
         </figcaption>
       </figure>
     </div>
