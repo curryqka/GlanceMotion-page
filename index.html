@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GlanceMotion</title>
+<meta name="description" content="GlanceMotion: One-Step Generative Class-Agnostic Motion Prediction with Uncertainty on Demand.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%230d9488'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #1c1f24;
+    --muted: #5b6472;
+    --line: #e6e8ec;
+    --paper: #ffffff;
+    --tint: #f6f7f9;
+    --accent: #0d9488;
+    --night: #0b0f14;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial,
+          "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+
+  /* language */
+  html[data-lang="en"] .zh, html[data-lang="zh"] .en { display: none !important; }
+  .lang {
+    position: fixed; top: 14px; right: 16px; z-index: 10;
+    display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden;
+    background: rgba(255,255,255,.92); backdrop-filter: blur(6px);
+    font-size: 13px;
+  }
+  .lang button {
+    border: 0; background: transparent; padding: 6px 12px; cursor: pointer; color: var(--muted);
+    font: inherit;
+  }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  /* header */
+  header { padding: 72px 0 28px; text-align: center; }
+  .venue {
+    display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .06em;
+    color: var(--accent); border: 1px solid #b6e3dd; background: #effaf8;
+    padding: 3px 12px; border-radius: 999px;
+  }
+  h1 {
+    font-size: clamp(40px, 7vw, 64px); line-height: 1.05; margin: 18px 0 10px;
+    letter-spacing: -.02em; font-weight: 800;
+  }
+  h1 .dash { color: var(--accent); }
+  .subtitle { font-size: clamp(18px, 2.4vw, 22px); color: #2f3540; max-width: 760px; margin: 0 auto; line-height: 1.45; }
+  .authors { margin: 26px auto 6px; max-width: 820px; font-size: 16.5px; }
+  .authors span { white-space: nowrap; margin: 0 6px; }
+  .authors sup { color: var(--muted); font-size: 11px; margin-left: 1px; }
+  .affil { color: var(--muted); font-size: 14.5px; margin: 6px auto 0; max-width: 820px; }
+  .affil span { margin: 0 8px; white-space: nowrap; }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 28px 0 0; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px;
+    background: var(--ink); color: #fff; text-decoration: none; border-radius: 999px;
+    font-size: 15px; font-weight: 500; transition: transform .12s ease, background .12s ease;
+  }
+  .btn.soon { background: #8a919c; cursor: default; }
+  .btn.soon:hover { background: #8a919c; transform: none; }
+  .btn:hover { background: #000; transform: translateY(-1px); }
+  .btn svg { width: 17px; height: 17px; fill: currentColor; }
+
+  /* media */
+  .stage {
+    background: var(--night); border-radius: var(--radius); overflow: hidden;
+    box-shadow: 0 10px 40px -12px rgba(11,15,20,.45);
+  }
+  .stage img { display: block; width: 100%; height: auto; }
+  figure { margin: 0; }
+  figcaption { color: var(--muted); font-size: 14.5px; margin-top: 12px; text-align: center; line-height: 1.55; }
+  .teaser { margin: 44px auto 0; }
+
+  /* sections */
+  section { padding: 56px 0 8px; }
+  h2 {
+    font-size: 26px; margin: 0 0 18px; letter-spacing: -.01em; font-weight: 750;
+    display: flex; align-items: center; gap: 12px;
+  }
+  h2::before { content: ""; width: 6px; height: 26px; border-radius: 3px; background: var(--accent); }
+  .abstract p { margin: 0 0 14px; text-align: justify; hyphens: auto; }
+  .figure-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .figure-card img { display: block; width: 100%; height: auto; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } header { padding-top: 64px; } }
+  .stack > * + * { margin-top: 28px; }
+
+  pre {
+    background: var(--tint); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px 18px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  .code-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .copy {
+    border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 4px 12px;
+    font: inherit; font-size: 13px; cursor: pointer; color: var(--muted);
+  }
+  .copy:hover { color: var(--ink); border-color: #cfd3da; }
+  .note { color: var(--muted); font-size: 15px; }
+
+  /* result tables */
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+  .tab {
+    border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 999px;
+    padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .tab:hover { color: var(--ink); border-color: #cfd3da; }
+  .tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .panel[hidden] { display: none; }
+  .tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  .tbl + .tbl { margin-top: 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 12px; text-align: center; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { background: var(--tint); color: #3a414d; font-weight: 600; border-bottom: 1px solid var(--line); }
+  thead tr.sub th { font-weight: 500; font-size: 12.5px; color: var(--muted); padding-top: 0; }
+  tbody tr + tr td { border-top: 1px solid #f0f1f4; }
+  tbody tr.sep td { border-top: 1px solid #d9dce2; }
+  tr.ours td { background: #effaf8; font-weight: 600; }
+  tr.ours td:first-child { color: var(--accent); }
+  tr.extra td { color: #9aa1ab; }
+  .gain { color: #0d9488; font-weight: 600; font-size: 12.5px; margin-left: 4px; }
+  .tnote { color: var(--muted); font-size: 13.5px; margin: 10px 2px 0; line-height: 1.55; }
+  .tcap { font-weight: 600; font-size: 15px; margin: 0 0 8px; }
+
+  footer { margin: 64px 0 0; padding: 26px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; text-align: center; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="lang" role="group" aria-label="Language">
+  <button type="button" data-set="en" aria-pressed="true">EN</button>
+  <button type="button" data-set="zh" aria-pressed="false">中文</button>
+</div>
+
+<header class="wrap">
+  <span class="venue"><span class="en">Under review</span><span class="zh">审稿中</span></span>
+  <h1>Glance<span class="dash">Motion</span></h1>
+  <p class="subtitle">One-Step Generative Class‑Agnostic Motion Prediction with Uncertainty on Demand</p>
+  <div class="affil"><span><span class="en">Anonymous authors</span><span class="zh">匿名作者</span></span></div>
+
+  <nav class="links">
+    <a class="btn soon" aria-disabled="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+      <span class="en">Code (coming soon)</span><span class="zh">代码（即将公开）</span>
+    </a>
+    <a class="btn soon" aria-disabled="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.3L18.7 8 12 11.7 5.3 8 12 4.3zM5 9.7l6 3.3v6.6l-6-3.3V9.7zm8 9.9V13l6-3.3v6.6l-6 3.3z"/></svg>
+      <span class="en">Weights (coming soon)</span><span class="zh">模型权重（即将公开）</span>
+    </a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <figure class="teaser">
+    <div class="stage">
+      <img src="static/images/demo.gif" width="1440" height="525"
+           alt="Ground truth, GlanceMotion point readout and uncertainty on nuScenes validation scenes">
+    </div>
+    <figcaption>
+      <span class="en">nuScenes validation scenes with the released weights. Left: ground truth; middle: GlanceMotion, one network pass; right: cell-wise uncertainty from eight samples of the same weights. Colors show the class of each grid cell; streaks show where each cell moves over the next 1&nbsp;s.</span><span class="zh">使用发布的权重在 nuScenes 验证场景上的结果。左：真值；中：GlanceMotion，一次前向；右：同一套权重采样八次得到的逐栅格不确定度。颜色表示每个栅格的类别，拖尾表示该栅格未来 1 秒的运动轨迹。</span>
+    </figcaption>
+  </figure>
+
+  <section class="abstract" id="abstract">
+    <h2><span class="en">Abstract</span><span class="zh">摘要</span></h2>
+    <div class="en"><p>Class-agnostic motion prediction on LiDAR bird's-eye-view (BEV) grids is essential for safe driving. Regression decoders are fast but return one answer per cell without telling where it may fail, while generative decoders capture motion priors at the price of multi-stage latent decoding. We present GlanceMotion, a one-step generative framework that predicts a dense motion field and its cell-wise uncertainty with a single network. An interval-conditioned MeanFlow head with a full-resolution noise bypass keeps static cells stable and moving cells diverse, and a dual readout issues the field in one pass and ranks its errors with a few extra samples. On nuScenes, GlanceMotion lowers the error of fast-moving cells by 20.8% over MotionNet, surpasses PriorMotion on fast cells while running 2.3× faster with fewer parameters, and with eight samples its uncertainty finds 47.1% of large errors against 44.6% for a three-model ensemble, with one third of the parameters.</p></div>
+    <div class="zh"><p>在激光雷达鸟瞰图（BEV）栅格上做类别无关的运动预测，对安全驾驶至关重要。回归式解码器速度快，但每个栅格只给一个答案，不说明哪里可能出错；生成式解码器能刻画运动先验，代价是多阶段的隐空间解码。我们提出 GlanceMotion，一个一步生成的框架，用单个网络同时预测稠密运动场和逐栅格的不确定度。带全分辨率噪声旁路的区间条件 MeanFlow 头让静止栅格保持稳定、运动栅格保持多样；双读出一次前向给出运动场，再用少量额外采样为误差排序。在 nuScenes 上，GlanceMotion 相比 MotionNet 把快速栅格的误差降低 20.8%，在快速栅格上超过 PriorMotion，同时速度快 2.3 倍、参数更少；用八次采样时，其不确定度能找出 47.1% 的大误差，三模型集成为 44.6%，而参数量只有后者的三分之一。</p></div>
+  </section>
+
+  <section id="overview">
+    <h2><span class="en">Overview</span><span class="zh">方法概览</span></h2>
+    <div class="stack">
+      <figure>
+        <div class="figure-card"><img src="static/images/framework.png" width="1600" height="570" loading="lazy"
+             alt="Architecture of GlanceMotion: BEV encoder, interval-conditioned MeanFlow head and dual readout"></div>
+        <figcaption>
+          <span class="en">Architecture of GlanceMotion. The BEV encoder extracts the feature once. The Interval-Conditioned MeanFlow Head (ICMH) predicts the average velocity with a spatial branch and a Full-Resolution Noise Bypass (FRNB). The Dual Readout (DR) queries the same head in two ways: the point readout issues the motion field in one pass, and the sample readout draws K futures whose disagreement is the cell-wise uncertainty.</span><span class="zh">GlanceMotion 网络结构。BEV 编码器只提取一次特征。区间条件 MeanFlow 头（ICMH）用空间分支和全分辨率噪声旁路（FRNB）预测平均速度。双读出（DR）以两种方式查询同一个头：点读出一次前向给出运动场，采样读出抽取 K 个未来，它们之间的分歧即逐栅格的不确定度。</span>
+        </figcaption>
+      </figure>
+      <figure>
+        <div class="figure-card"><img src="static/images/budget.png" width="1600" height="894" loading="lazy" style="max-width:640px;margin:0 auto"
+             alt="Uncertainty quality versus inference time"></div>
+        <figcaption>
+          <span class="en">Uncertainty quality versus inference time on the validation set. One set of GlanceMotion weights trades inference time for recall by changing K at inference.</span><span class="zh">验证集上不确定度质量与推理时间的关系。同一套 GlanceMotion 权重只需在推理时改变 K，就能在推理时间和召回之间取舍。</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="results">
+    <h2><span class="en">Results</span><span class="zh">实验结果</span></h2>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab" role="tab" aria-selected="true" aria-controls="p-motion" id="t-motion"><span class="en">Motion prediction</span><span class="zh">运动预测</span></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-unc" id="t-unc"><span class="en">Uncertainty &amp; cost</span><span class="zh">不确定度与开销</span></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-rob" id="t-rob"><span class="en">Distance &amp; stability</span><span class="zh">距离与稳定性</span></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="p-abl" id="t-abl"><span class="en">Ablation</span><span class="zh">消融实验</span></button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-motion" aria-labelledby="t-motion">
+      <div class="tbl"><table>
+        <thead>
+          <tr><th rowspan="2"><span class="en">Method</span><span class="zh">方法</span></th><th rowspan="2"><span class="en">Backbone</span><span class="zh">骨干网络</span></th>
+              <th colspan="2"><span class="en">Static</span><span class="zh">静止</span></th><th colspan="2"><span class="en">Speed ≤ 5 m/s</span><span class="zh">速度 ≤ 5 m/s</span></th><th colspan="2"><span class="en">Speed &gt; 5 m/s</span><span class="zh">速度 &gt; 5 m/s</span></th></tr>
+          <tr class="sub"><th><span class="en">Mean</span><span class="zh">均值</span></th><th><span class="en">Median</span><span class="zh">中位数</span></th><th><span class="en">Mean</span><span class="zh">均值</span></th><th><span class="en">Median</span><span class="zh">中位数</span></th><th><span class="en">Mean</span><span class="zh">均值</span></th><th><span class="en">Median</span><span class="zh">中位数</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Static model</td><td><span class="en">Rules</span><span class="zh">规则</span></td><td>0</td><td>0</td><td>0.6111</td><td>0.0971</td><td>8.6517</td><td>8.1412</td></tr>
+          <tr><td>FlowNet3D</td><td>PointNet</td><td>0.0410</td><td>0</td><td>0.8183</td><td>0.1782</td><td>8.5261</td><td>8.0230</td></tr>
+          <tr><td>HPLFlowNet</td><td>BCL</td><td>0.0041</td><td>0.0002</td><td>0.4458</td><td>0.0960</td><td>4.3206</td><td>2.4881</td></tr>
+          <tr><td>PointRCNN</td><td>PointNet</td><td>0.0204</td><td>0</td><td>0.5514</td><td>0.1627</td><td>3.9888</td><td>1.6252</td></tr>
+          <tr><td>LSTM-ED</td><td>LSTM</td><td>0.0358</td><td>0</td><td>0.3551</td><td>0.1044</td><td>1.5885</td><td>1.0003</td></tr>
+          <tr class="extra"><td>PillarMotion (L&amp;I)</td><td>Pillar</td><td>0.0245</td><td>0</td><td>0.2286</td><td>0.0930</td><td>0.7784</td><td>0.4685</td></tr>
+          <tr class="sep"><td>ST-Transformer</td><td>STT</td><td>0.0214</td><td>0</td><td>0.2426</td><td>0.0957</td><td>1.0504</td><td>0.7247</td></tr>
+          <tr><td>STI</td><td>STI</td><td>0.0244</td><td>0</td><td>0.2375</td><td>0.0950</td><td>0.9078</td><td>0.6262</td></tr>
+          <tr class="extra"><td>BE-STI †</td><td>STI</td><td>0.0220</td><td>0</td><td>0.2115</td><td>0.0929</td><td>0.7511</td><td>0.5413</td></tr>
+          <tr class="sep"><td>MotionNet</td><td>STPN</td><td>0.0240</td><td>0</td><td>0.2467</td><td>0.0961</td><td>1.0110</td><td>0.6994</td></tr>
+          <tr class="extra"><td>MotionNet †</td><td>STPN</td><td>0.0201</td><td>0</td><td>0.2292</td><td>0.0952</td><td>0.9454</td><td>0.6180</td></tr>
+          <tr class="extra"><td>MotionNet ‡</td><td>STPN</td><td>0.0271</td><td>0</td><td>0.2267</td><td>0.0945</td><td>0.8427</td><td>0.5173</td></tr>
+          <tr><td>LEGO-Motion</td><td>STPN</td><td>0.0228</td><td>0</td><td>0.2294</td><td>0.0946</td><td>0.9373</td><td>0.6242</td></tr>
+          <tr><td>PriorMotion</td><td>STPN</td><td>0.0251</td><td>0</td><td>0.2247</td><td>0.0949</td><td>0.8324</td><td>0.6069</td></tr>
+          <tr class="ours"><td>GlanceMotion</td><td>STPN</td><td>0.0500</td><td>0</td><td>0.2293<span class="gain">↓7.1%</span></td><td>0.0978</td><td>0.8011<span class="gain">↓20.8%</span></td><td>0.6095</td></tr>
+        </tbody>
+      </table></div>
+      <p class="tnote">
+        <span class="en">L2 error (m) of the predicted displacement 1&nbsp;s into the future on the nuScenes test set; lower is better. Percentages compare with MotionNet. Gray rows use an extra modality or extra training strategies (†&nbsp;MGDA, ‡&nbsp;data augmentation; PillarMotion uses camera and LiDAR).</span><span class="zh">nuScenes 测试集上未来 1 秒位移的 L2 误差（米），越低越好。百分比为相对 MotionNet 的降幅。灰色行使用了额外模态或额外训练策略（† MGDA，‡ 数据增强；PillarMotion 同时使用相机和激光雷达）。</span>
+      </p>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-unc" aria-labelledby="t-unc" hidden>
+      <div class="tbl"><table>
+        <thead>
+          <tr><th><span class="en">Method</span><span class="zh">方法</span></th><th><span class="en">Parameters</span><span class="zh">参数量</span></th><th><span class="en">Inference time</span><span class="zh">推理时间</span></th><th><span class="en">Fast error</span><span class="zh">快速栅格误差</span></th><th>AURC ↓</th><th>Recall@20% ↑</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="en">Regression + entropy</span><span class="zh">回归 + 熵</span></td><td>10.60M</td><td>18.63 ms</td><td>0.7796</td><td>0.6881</td><td>35.62</td></tr>
+          <tr><td><span class="en">Regression ensemble (×3)</span><span class="zh">回归集成（×3）</span></td><td>31.81M</td><td>56.32 ms</td><td>0.7648</td><td>0.6341</td><td>44.56</td></tr>
+          <tr class="ours"><td><span class="en">GlanceMotion, point readout only</span><span class="zh">GlanceMotion，仅点读出</span></td><td>10.60M</td><td>18.68 ms</td><td>0.8078</td><td>–</td><td>–</td></tr>
+          <tr class="ours"><td>GlanceMotion, K = 2</td><td>10.60M</td><td>30.10 ms</td><td>0.8078</td><td>0.6983</td><td>36.42</td></tr>
+          <tr class="ours"><td>GlanceMotion, K = 4</td><td>10.60M</td><td>40.17 ms</td><td>0.8078</td><td>0.6633</td><td>42.97</td></tr>
+          <tr class="ours"><td>GlanceMotion, K = 8</td><td>10.60M</td><td>60.36 ms</td><td>0.8078</td><td>0.6360</td><td>47.05</td></tr>
+        </tbody>
+      </table></div>
+      <p class="tnote">
+        <span class="en">nuScenes validation set, one RTX A5000. Fast error: mean error (m) of fast cells. AURC: area under the risk–coverage curve. Recall@20%: share of the 10% largest errors found among the 20% most uncertain cells. The ensemble scores uncertainty by member disagreement; “entropy” is the motion-state entropy. GlanceMotion rows are means over three seeds.</span><span class="zh">nuScenes 验证集，单张 RTX A5000。快速栅格误差：快速栅格的平均误差（米）。AURC：风险–覆盖率曲线下面积。Recall@20%：误差最大的 10% 栅格中，落在不确定度最高的 20% 里的比例。集成以成员间分歧作为不确定度，“熵”指运动状态的熵。GlanceMotion 各行为三个随机种子的均值。</span>
+      </p>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-rob" aria-labelledby="t-rob" hidden>
+      <div class="tbl"><table>
+        <thead>
+          <tr><th><span class="en">Method</span><span class="zh">方法</span></th><th>0–10 m</th><th>10–20 m</th><th>&gt; 20 m</th><th><span class="en">Motion stability</span><span class="zh">运动稳定性</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><td>MotionNet</td><td>0.8618</td><td>0.9387</td><td>1.4102</td><td>0.0356</td></tr>
+          <tr class="ours"><td>GlanceMotion</td><td>0.6991</td><td>0.7705</td><td>1.0311</td><td>0.0231</td></tr>
+        </tbody>
+      </table></div>
+      <p class="tnote">
+        <span class="en">Fast-cell mean error (m) at different distances from the ego vehicle, and motion stability (variance of the predicted displacement magnitude within an instance), on the nuScenes test set; lower is better.</span><span class="zh">nuScenes 测试集上，距自车不同距离处快速栅格的平均误差（米），以及运动稳定性（同一实例内预测位移大小的方差），越低越好。</span>
+      </p>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-abl" aria-labelledby="t-abl" hidden>
+      <div class="tbl"><table>
+        <thead>
+          <tr><th></th><th>HR</th><th>SPA-x</th><th>SPA-y</th><th><span class="en">Fast mean</span><span class="zh">快速栅格均值</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="en">Base</span><span class="zh">基线</span></td><td>–</td><td>–</td><td>–</td><td>0.8956</td></tr>
+          <tr><td>(a)</td><td>✓</td><td>–</td><td>–</td><td>0.8834 ± 0.0124</td></tr>
+          <tr><td>(b)</td><td>✓</td><td>✓</td><td>–</td><td>0.8516 ± 0.0107</td></tr>
+          <tr class="ours"><td><span class="en">(c) Full</span><span class="zh">(c) 完整模型</span></td><td>✓</td><td>✓</td><td>✓</td><td>0.8016 ± 0.0132</td></tr>
+        </tbody>
+      </table></div>
+      <p class="tnote">
+        <span class="en">nuScenes validation set, fast-cell mean error (m), mean ± std over seeds. HR: head refinement. SPA-x / SPA-y: mirror augmentation along the lateral / longitudinal axis.</span><span class="zh">nuScenes 验证集，快速栅格平均误差（米），多个随机种子的均值 ± 标准差。HR：头部精调。SPA-x / SPA-y：沿横向 / 纵向的镜像增强。</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="qualitative">
+    <h2><span class="en">Qualitative results</span><span class="zh">可视化结果</span></h2>
+    <div class="stack">
+      <figure><div class="stage"><img src="static/images/scene_a.gif" width="1440" height="525" loading="lazy"
+           alt="Ground truth, prediction and uncertainty at an intersection"></div></figure>
+      <figure><div class="stage"><img src="static/images/scene_b.gif" width="1440" height="525" loading="lazy"
+           alt="Ground truth, prediction and uncertainty on a road with fast vehicles"></div></figure>
+      <figure>
+        <div class="figure-card"><img src="static/images/qualitative.png" width="1600" height="550" loading="lazy"
+             alt="Qualitative results from the paper on three test scenes"></div>
+        <figcaption>
+          <span class="en">Three test scenes from the paper. Top row: grid-level ground truth and the GlanceMotion uncertainty map. Bottom row: MotionNet and GlanceMotion predictions.</span><span class="zh">论文中的三个测试场景。上排：栅格级真值与 GlanceMotion 的不确定度图。下排：MotionNet 与 GlanceMotion 的预测结果。</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="code">
+    <h2><span class="en">Code and weights</span><span class="zh">代码与权重</span></h2>
+    <p class="note"><span class="en">The inference code and the weights will be released here.</span><span class="zh">推理代码与模型权重将在此公开。</span></p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span class="en">Released weights were trained on nuScenes and follow the <a href="https://www.nuscenes.org/terms-of-use">nuScenes terms of use</a>.</span><span class="zh">发布的权重基于 nuScenes 训练，使用时须遵守 <a href="https://www.nuscenes.org/terms-of-use">nuScenes 使用条款</a>。</span>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    function setLang(l) {
+      root.setAttribute('data-lang', l);
+      root.setAttribute('lang', l === 'zh' ? 'zh-CN' : 'en');
+      document.querySelectorAll('.lang button').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-set') === l));
+      });
+      try { localStorage.setItem('glance-lang', l); } catch (e) {}
+    }
+    var q = new URLSearchParams(location.search).get('lang');
+    var saved = null;
+    try { saved = localStorage.getItem('glance-lang'); } catch (e) {}
+    var guess = (navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+    setLang(q === 'zh' || q === 'en' ? q : (saved || guess));
+    document.querySelectorAll('.lang button').forEach(function (b) {
+      b.addEventListener('click', function () { setLang(b.getAttribute('data-set')); });
+    });
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+    function selectTab(t) {
+      tabs.forEach(function (x) {
+        var on = x === t;
+        x.setAttribute('aria-selected', String(on));
+        x.tabIndex = on ? 0 : -1;
+        document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+      });
+    }
+    tabs.forEach(function (t, i) {
+      t.tabIndex = i === 0 ? 0 : -1;
+      t.addEventListener('click', function () { selectTab(t); });
+      t.addEventListener('keydown', function (e) {
+        var k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (k) { var n = tabs[(i + k + tabs.length) % tabs.length]; selectTab(n); n.focus(); }
+      });
+    });
+    document.querySelectorAll('[data-copy]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var text = document.getElementById(b.getAttribute('data-copy')).textContent;
+        navigator.clipboard.writeText(text).then(function () {
+          var spans = b.querySelectorAll('span');
+          var old = [spans[0].textContent, spans[1].textContent];
+          spans[0].textContent = 'Copied'; spans[1].textContent = '已复制';
+          setTimeout(function () { spans[0].textContent = old[0]; spans[1].textContent = old[1]; }, 1500);
+        });
+      });
+    });
+  })();
+</script>
+</body>
+</html>
